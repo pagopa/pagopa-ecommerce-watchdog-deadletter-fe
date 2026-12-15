@@ -3,13 +3,13 @@ import { getSuggestedAction } from "../SuggestedActionsRules";
 describe("SuggestedActionsRules", () => {
     it("should return correct suggested action for a known rule (warning)", () => {
         const result = getSuggestedAction(
-            "CANCELLED",
-            "REFUND_ERROR",
-            "CANCELED",
-            "APPLEPAY"
+            "PAYMENT_ACCEPTED",
+            "EXPIRED",
+            "EXECUTED",
+            "GOOGLEPAY"
         );
         expect(result).toEqual({
-            suggestedAction: "Se presente paymentEndToEndId aprire request al PSP per verificare se rilevano addebito. Se addebitato -> Da stornare eComm, altrimenti -> No Azioni",
+            suggestedAction: "Verificare con il PSP la possibilità di recupero SPO",
             severity: "warning",
         });
     });
@@ -58,7 +58,7 @@ describe("SuggestedActionsRules", () => {
             "BANCOMATPAY"
         );
         expect(result).toEqual({
-            suggestedAction: "Verificare stato con PPI. Se CANCELLED/REFUNDED -> No Azioni. Se EXECUTED -> Da stornare",
+            suggestedAction: "Verificare stato NPG con PPI se CANCELLED/REFUNDED No Azioni se EXECUTED è da stornare*",
             severity: "warning",
         });
 
