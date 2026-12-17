@@ -1,4 +1,5 @@
 import { getSuggestedAction } from "../SuggestedActionsRules";
+import rules from "../suggestedActionConfig.json";
 
 describe("SuggestedActionsRules", () => {
     it("should return correct suggested action for a known rule (warning)", () => {
@@ -103,5 +104,31 @@ describe("SuggestedActionsRules", () => {
         );
         expect(result).not.toBeNull();
         expect(result?.severity).toBe("warning");
+    });
+
+    it("should match rules written with NULL when the v2 API returns null or N/A", () => {
+        expect(getSuggestedAction("CANCELLED", "ACTIVATED", null, "N/A")).toEqual({
+            suggestedAction: "No Azioni",
+            severity: "info",
+        });
+        expect(getSuggestedAction("CANCELLED", "UNAUTHORIZED", undefined, "BANCOMATPAY")).toEqual({
+            suggestedAction: "No Azioni",
+            severity: "info",
+        });
+    });
+
+    it("should reach every configured rule (no duplicated or shadowed rules)", () => {
+        rules.forEach((rule) => {
+            const result = getSuggestedAction(
+                rule.nodoStatus,
+                rule.eCommerceStatus,
+                rule.gatewayAuthorizationStatus,
+                rule.paymentMethodName
+            );
+            expect(result).toEqual({
+                suggestedAction: rule.suggestedAction,
+                severity: rule.severity,
+            });
+        });
     });
 });
