@@ -1,15 +1,16 @@
 import { getSuggestedAction } from "../SuggestedActionsRules";
+import rules from "../suggestedActionConfig.json";
 
 describe("SuggestedActionsRules", () => {
     it("should return correct suggested action for a known rule (warning)", () => {
         const result = getSuggestedAction(
-            "CANCELLED",
-            "REFUND_ERROR",
-            "CANCELED",
-            "APPLEPAY"
+            "PAYMENT_ACCEPTED",
+            "EXPIRED",
+            "EXECUTED",
+            "GOOGLEPAY"
         );
         expect(result).toEqual({
-            suggestedAction: "Se presente paymentEndToEndId aprire request al PSP per verificare se rilevano addebito. Se addebitato -> Da stornare eComm, altrimenti -> No Azioni",
+            suggestedAction: "Verificare con il PSP la possibilità di recupero SPO",
             severity: "warning",
         });
     });
@@ -58,7 +59,7 @@ describe("SuggestedActionsRules", () => {
             "BANCOMATPAY"
         );
         expect(result).toEqual({
-            suggestedAction: "Verificare stato con PPI. Se CANCELLED/REFUNDED -> No Azioni. Se EXECUTED -> Da stornare",
+            suggestedAction: "Verificare stato NPG con PPI se CANCELLED/REFUNDED No Azioni se EXECUTED è da stornare*",
             severity: "warning",
         });
 
@@ -103,5 +104,31 @@ describe("SuggestedActionsRules", () => {
         );
         expect(result).not.toBeNull();
         expect(result?.severity).toBe("warning");
+    });
+
+    it("should match rules written with NULL when the v2 API returns null or N/A", () => {
+        expect(getSuggestedAction("CANCELLED", "ACTIVATED", null, "N/A")).toEqual({
+            suggestedAction: "No Azioni",
+            severity: "info",
+        });
+        expect(getSuggestedAction("CANCELLED", "UNAUTHORIZED", undefined, "BANCOMATPAY")).toEqual({
+            suggestedAction: "No Azioni",
+            severity: "info",
+        });
+    });
+
+    it("should reach every configured rule (no duplicated or shadowed rules)", () => {
+        rules.forEach((rule) => {
+            const result = getSuggestedAction(
+                rule.nodoStatus,
+                rule.eCommerceStatus,
+                rule.gatewayAuthorizationStatus,
+                rule.paymentMethodName
+            );
+            expect(result).toEqual({
+                suggestedAction: rule.suggestedAction,
+                severity: rule.severity,
+            });
+        });
     });
 });

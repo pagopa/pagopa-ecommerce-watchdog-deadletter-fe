@@ -16,9 +16,13 @@ type Rule = {
     severity: SuggestedActionSeverity;
 };
 
+// values meaning "missing": null/undefined, "NULL" (sheet and v1 API) and "N/A" (v2 API)
+const MISSING_VALUES = ["", "NULL", "N/A"];
+
 function normalize(value: string | null | undefined): string {
     if (value === null || value === undefined) return "";
-    return value.trim().toUpperCase();
+    const normalized = value.trim().toUpperCase();
+    return MISSING_VALUES.includes(normalized) ? "" : normalized;
 }
 
 function matches(ruleValue: string | null, inputValue: string | null | undefined): boolean {
